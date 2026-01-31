@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista Mea de Cumpărături</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+
+        .counter {
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .categories {
+            padding: 20px;
+        }
+
+        .category {
+            margin-bottom: 25px;
+        }
+
+        .category-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 12px;
+            padding-left: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-icon {
+            font-size: 28px;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .item-button {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-align: left;
+            min-height: 75px;
+        }
+
+        .item-button:active {
+            transform: scale(0.98);
+        }
+
+        .item-button.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .item-emoji {
+            font-size: 32px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .item-text {
+            flex: 1;
+        }
+
+        .checkmark {
+            font-size: 28px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .item-button.selected .checkmark {
+            opacity: 1;
+        }
+
+        .footer {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 3px solid #e0e0e0;
+        }
+
+        .whatsapp-button {
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-button:active {
+            transform: scale(0.98);
+        }
+
+        .whatsapp-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .whatsapp-icon {
+            font-size: 32px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 15px;
+            font-size: 18px;
+            color: #666;
+            background: #fff3cd;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .clear-button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .clear-button:active {
+            transform: scale(0.98);
+        }
+
+        /* Animații */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .item-button.selected {
+            animation: pulse 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (min-width: 400px) {
+            .items-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Lista de Cumpărături</h1>
+            <p>Atingeți pentru a selecta</p>
+            <div class="counter">
+                <span id="counter">0 produse selectate</span>
+            </div>
+        </div>
+
+        <div class="categories">
+            <!-- Fructe și Legume -->
+            <div class="category">
+                <div class="category-title">
+                    <span class="category-icon">🥬</span>
+                    <span>Fructe și Legume</span>
+                </div>
+                <div class="items-grid">
+                    <button class="item-button" data-item="Roșii">
+                        <span class="item-emoji">🍅</span>
+                        <span class="item-text">Roșii</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Castraveți">
+                        <span class="item-emoji">🥒</span>
+                        <span class="item-text">Castraveți</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Cartofi">
+                        <span class="item-emoji">🥔</span>
+                        <span class="item-text">Cartofi</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Ceapă">
+                        <span class="item-emoji">🧅</span>
+                        <span class="item-text">Ceapă</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Mere">
+                        <span class="item-emoji">🍎</span>
+                        <span class="item-text">Mere</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Banane">
+                        <span class="item-emoji">🍌</span>
+                        <span class="item-text">Banane</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Portocale">
+                        <span class="item-emoji">🍊</span>
+                        <span class="item-text">Portocale</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Salată">
+                        <span class="item-emoji">🥬</span>
+                        <span class="item-text">Salată</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Ardei">
+                        <span class="item-emoji">🌶️</span>
+                        <span class="item-text">Ardei</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Vinete">
+                        <span class="item-emoji">🍆</span>
+                        <span class="item-text">Vinete</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Morcovi">
+                        <span class="item-emoji">🥕</span>
+                        <span class="item-text">Morcovi</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Usturoi">
+                        <span class="item-emoji">🧄</span>
+                        <span class="item-text">Usturoi</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Mărar">
+                        <span class="item-emoji">🌿</span>
+                        <span class="item-text">Mărar</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Pătrunjel">
+                        <span class="item-emoji">🌿</span>
+                        <span class="item-text">Pătrunjel</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Țelină">
+                        <span class="item-emoji">🌿</span>
+                        <span class="item-text">Țelină</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Dovlecel">
+                        <span class="item-emoji">🥒</span>
+                        <span class="item-text">Dovlecel</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Ciuperci">
+                        <span class="item-emoji">🍄</span>
+                        <span class="item-text">Ciuperci</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Lămâi">
+                        <span class="item-emoji">🍋</span>
+                        <span class="item-text">Lămâi</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Struguri">
+                        <span class="item-emoji">🍇</span>
+                        <span class="item-text">Struguri</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Kiwi">
+                        <span class="item-emoji">🥝</span>
+                        <span class="item-text">Kiwi</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Pere">
+                        <span class="item-emoji">🍐</span>
+                        <span class="item-text">Pere</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lactate -->
+            <div class="category">
+                <div class="category-title">
+                    <span class="category-icon">🥛</span>
+                    <span>Lactate</span>
+                </div>
+                <div class="items-grid">
+                    <button class="item-button" data-item="Lapte">
+                        <span class="item-emoji">🥛</span>
+                        <span class="item-text">Lapte</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Brânză">
+                        <span class="item-emoji">🧀</span>
+                        <span class="item-text">Brânză</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Iaurt">
+                        <span class="item-emoji">🥛</span>
+                        <span class="item-text">Iaurt</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Unt">
+                        <span class="item-emoji">🧈</span>
+                        <span class="item-text">Unt</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Ouă">
+                        <span class="item-emoji">🥚</span>
+                        <span class="item-text">Ouă</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Smântână">
+                        <span class="item-emoji">🥛</span>
+                        <span class="item-text">Smântână</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Telemea">
+                        <span class="item-emoji">🧀</span>
+                        <span class="item-text">Telemea</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Cașcaval">
+                        <span class="item-emoji">🧀</span>
+                        <span class="item-text">Cașcaval</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Carne și Pește -->
+            <div class="category">
+                <div class="category-title">
+                    <span class="category-icon">🍖</span>
+                    <span>Carne și Pește</span>
+                </div>
+                <div class="items-grid">
+                    <button class="item-button" data-item="Pui">
+                        <span class="item-emoji">🍗</span>
+                        <span class="item-text">Pui</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Porc">
+                        <span class="item-emoji">🥓</span>
+                        <span class="item-text">Porc</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Vită">
+                        <span class="item-emoji">🥩</span>
+                        <span class="item-text">Vită</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Pește">
+                        <span class="item-emoji">🐟</span>
+                        <span class="item-text">Pește</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Salam">
+                        <span class="item-emoji">🍖</span>
+                        <span class="item-text">Salam</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Șuncă">
+                        <span class="item-emoji">🥓</span>
+                        <span class="item-text">Șuncă</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pâine și Paste -->
+            <div class="category">
+                <div class="category-title">
+                    <span class="category-icon">🍞</span>
+                    <span>Pâine și Paste</span>
+                </div>
+                <div class="items-grid">
+                    <button class="item-button" data-item="Pâine">
+                        <span class="item-emoji">🍞</span>
+                        <span class="item-text">Pâine</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Paste">
+                        <span class="item-emoji">🍝</span>
+                        <span class="item-text">Paste</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Orez">
+                        <span class="item-emoji">🍚</span>
+                        <span class="item-text">Orez</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Făină">
+                        <span class="item-emoji">🌾</span>
+                        <span class="item-text">Făină</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Băuturi -->
+            <div class="category">
+                <div class="category-title">
+                    <span class="category-icon">🥤</span>
+                    <span>Băuturi</span>
+                </div>
+                <div class="items-grid">
+                    <button class="item-button" data-item="Apă">
+                        <span class="item-emoji">💧</span>
+                        <span class="item-text">Apă</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Suc">
+                        <span class="item-emoji">🧃</span>
+                        <span class="item-text">Suc</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Cafea">
+                        <span class="item-emoji">☕</span>
+                        <span class="item-text">Cafea</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Ceai">
+                        <span class="item-emoji">🍵</span>
+                        <span class="item-text">Ceai</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Bere">
+                        <span class="item-emoji">🍺</span>
+                        <span class="item-text">Bere</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Vin">
+                        <span class="item-emoji">🍷</span>
+                        <span class="item-text">Vin</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Condimente și Altele -->
+            <div class="category">
+                <div class="category-title">
+                    <span class="category-icon">🧂</span>
+                    <span>Condimente și Altele</span>
+                </div>
+                <div class="items-grid">
+                    <button class="item-button" data-item="Sare">
+                        <span class="item-emoji">🧂</span>
+                        <span class="item-text">Sare</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Zahăr">
+                        <span class="item-emoji">🍬</span>
+                        <span class="item-text">Zahăr</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Ulei">
+                        <span class="item-emoji">🫒</span>
+                        <span class="item-text">Ulei</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Oțet">
+                        <span class="item-emoji">🧪</span>
+                        <span class="item-text">Oțet</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Piper">
+                        <span class="item-emoji">🌶️</span>
+                        <span class="item-text">Piper</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Boia">
+                        <span class="item-emoji">🌶️</span>
+                        <span class="item-text">Boia</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Ketchup">
+                        <span class="item-emoji">🍅</span>
+                        <span class="item-text">Ketchup</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Maioneză">
+                        <span class="item-emoji">🥫</span>
+                        <span class="item-text">Maioneză</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Murături">
+                        <span class="item-emoji">🥒</span>
+                        <span class="item-text">Murături</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Bulion">
+                        <span class="item-emoji">🧊</span>
+                        <span class="item-text">Bulion</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Hârtie igienică">
+                        <span class="item-emoji">🧻</span>
+                        <span class="item-text">Hârtie igienică</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Detergent">
+                        <span class="item-emoji">🧼</span>
+                        <span class="item-text">Detergent</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Șervețele">
+                        <span class="item-emoji">🧻</span>
+                        <span class="item-text">Șervețele</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Săpun">
+                        <span class="item-emoji">🧼</span>
+                        <span class="item-text">Săpun</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Conserve și Dulciuri -->
+            <div class="category">
+                <div class="category-title">
+                    <span class="category-icon">🥫</span>
+                    <span>Conserve și Dulciuri</span>
+                </div>
+                <div class="items-grid">
+                    <button class="item-button" data-item="Tonă conservă">
+                        <span class="item-emoji">🥫</span>
+                        <span class="item-text">Tonă conservă</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Porumb conservă">
+                        <span class="item-emoji">🌽</span>
+                        <span class="item-text">Porumb conservă</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Mazăre conservă">
+                        <span class="item-emoji">🥫</span>
+                        <span class="item-text">Mazăre conservă</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Fasole conservă">
+                        <span class="item-emoji">🥫</span>
+                        <span class="item-text">Fasole conservă</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Gem">
+                        <span class="item-emoji">🍯</span>
+                        <span class="item-text">Gem</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Miere">
+                        <span class="item-emoji">🍯</span>
+                        <span class="item-text">Miere</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Ciocolată">
+                        <span class="item-emoji">🍫</span>
+                        <span class="item-text">Ciocolată</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                    <button class="item-button" data-item="Biscuiți">
+                        <span class="item-emoji">🍪</span>
+                        <span class="item-text">Biscuiți</span>
+                        <span class="checkmark">✓</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div id="emptyMessage" class="empty-message" style="display: none;">
+                ⚠️ Selectați cel puțin un produs
+            </div>
+            <button id="whatsappBtn" class="whatsapp-button">
+                <span class="whatsapp-icon">📱</span>
+                <span>Trimite pe WhatsApp</span>
+            </button>
+            <button id="clearBtn" class="clear-button">
+                🗑️ Șterge totul
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Lista de produse selectate
+        let selectedItems = new Set();
+        
+        // Elemente DOM
+        const itemButtons = document.querySelectorAll('.item-button');
+        const counter = document.getElementById('counter');
+        const whatsappBtn = document.getElementById('whatsappBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const emptyMessage = document.getElementById('emptyMessage');
+
+        // Actualizează contorul
+        function updateCounter() {
+            const count = selectedItems.size;
+            counter.textContent = `${count} ${count === 1 ? 'produs selectat' : 'produse selectate'}`;
+            
+            // Arată/ascunde mesajul de avertizare
+            if (count === 0) {
+                whatsappBtn.disabled = true;
+                emptyMessage.style.display = 'block';
+            } else {
+                whatsappBtn.disabled = false;
+                emptyMessage.style.display = 'none';
+            }
+        }
+
+        // Toggle selecție produs
+        itemButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.dataset.item;
+                
+                if (selectedItems.has(item)) {
+                    selectedItems.delete(item);
+                    button.classList.remove('selected');
+                } else {
+                    selectedItems.add(item);
+                    button.classList.add('selected');
+                }
+                
+                updateCounter();
+            });
+        });
+
+        // Trimite pe WhatsApp
+        whatsappBtn.addEventListener('click', () => {
+            if (selectedItems.size === 0) {
+                return;
+            }
+
+            // Creează mesajul
+            const message = `🛒 *Lista mea de cumpărături:*\n\n${Array.from(selectedItems).map(item => `• ${item}`).join('\n')}`;
+            
+            // Encodează mesajul pentru URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Deschide WhatsApp
+            window.location.href = `https://wa.me/+40762608912?text=${encodedMessage}`;
+        });
+
+        // Șterge toate selecțiile
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Sigur doriți să ștergeți toate produsele selectate?')) {
+                selectedItems.clear();
+                itemButtons.forEach(button => {
+                    button.classList.remove('selected');
+                });
+                updateCounter();
+            }
+        });
+
+        // Inițializare
+        updateCounter();
+    </script>
+</body>
+</html>
